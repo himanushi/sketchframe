@@ -94,11 +94,6 @@ function updateCursor() {
   cursor.style.cssText = `left:${sx * displayScale}px;top:${sy * displayScale}px;width:${w}px;height:${w}px`;
 }
 
-function updateCanvasCursor() {
-  canvas.classList.toggle('drawing', Boolean(activeTool()));
-  canvas.classList.toggle('panning', isPanning);
-}
-
 function mark(point) {
   const tool = activeTool();
   if (!tool || isPanning) return;
@@ -119,7 +114,6 @@ function endPan() {
     canvas.releasePointerCapture(id);
   }
   pointer = null;
-  updateCanvasCursor();
   updateCursor();
 }
 
@@ -132,7 +126,6 @@ canvas.addEventListener('pointerdown', event => {
   canvas.setPointerCapture(event.pointerId);
   panStart = { x: event.clientX, y: event.clientY };
   panViewStart = { offsetX: view.offsetX, offsetY: view.offsetY };
-  updateCanvasCursor();
 });
 
 canvas.addEventListener('pointermove', event => {
@@ -240,7 +233,6 @@ window.addEventListener('keydown', event => {
   if (key in tools) {
     finishStroke();
     held.add(key);
-    updateCanvasCursor();
     if (pointer) mark(pointer);
     updateCursor();
   } else if (key === 'KeyA') {
@@ -256,7 +248,6 @@ window.addEventListener('keyup', event => {
   if (!held.has(event.code)) return;
   if (activeTool() === tools[event.code]) finishStroke();
   held.delete(event.code);
-  updateCanvasCursor();
   updateCursor();
 });
 
@@ -265,7 +256,6 @@ window.addEventListener('blur', () => {
   held.clear();
   pointer = null;
   endPan();
-  updateCanvasCursor();
   updateCursor();
 });
 
