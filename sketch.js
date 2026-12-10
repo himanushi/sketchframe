@@ -301,6 +301,7 @@ const DEFAULT_TITLE = '新規作成';
 const titleInput = document.querySelector('#draft-title');
 const saveSelect = document.querySelector('#save-data');
 const saveDrawingBtn = document.querySelector('#save-drawing');
+const deleteDrawingBtn = document.querySelector('#delete-drawing');
 
 let currentSavedId = null;
 let draftTimer = null;
@@ -374,7 +375,12 @@ function refreshSaveSelect(snapshots) {
   for (const [id, snapshot] of Object.entries(snapshots)) {
     saveSelect.add(new Option(snapshot.title, id));
   }
+  updateSaveSelection();
+}
+
+function updateSaveSelection() {
   saveSelect.value = currentSavedId ?? '';
+  deleteDrawingBtn.disabled = !saveSelect.value;
 }
 
 function saveDrawing() {
@@ -400,12 +406,29 @@ function loadSnapshot(id) {
     if (!snapshot) throw new Error('Missing snapshot');
     finishStroke();
     restoreDrawing(snapshot);
+    updateSaveSelection();
     if (flushDraft()) status.textContent = id ? '保存データを開きました。' : '新しいラフを開きました。';
   } catch {
-    saveSelect.value = currentSavedId ?? '';
+    updateSaveSelection();
     status.textContent = '保存データを開けませんでした。';
   }
 }
+
+function deleteDrawing() {
+  if (!currentSavedId) return;
+  try {
+    const snapshots = loadSnapshots();
+    delete snapshots[currentSavedId];
+    localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(snapshots));
+    currentSavedId = null;
+    refreshSaveSelect(snapshots);
+    if (flushDraft()) status.textContent = '保存データを削除しました。下書きは残っています。';
+  } catch {
+    status.textContent = '保存データを削除できませんでした。';
+  }
+}
+
+deleteDrawingBtn.addEventListener('click', deleteDrawing);
 
 titleInput.addEventListener('input', () => {
   scheduleDraft();
