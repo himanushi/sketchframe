@@ -24,7 +24,11 @@
       <span><kbd>A</kbd> 戻る</span><span><kbd>S</kbd> 進む</span>
       <span><kbd>C</kbd> 画像コピー</span>
     </p>
-    <p id="status" role="status">F / D を押しながらポインターを動かす</p>
+    <p id="status" role="status">F / D を押しながらドラッグで描画、ドラッグで移動、ホイールでズーム</p>
+    <div class="size-inputs">
+      <label>幅 <input id="width" type="number" min="1" max="4096" value="1600" aria-label="キャンバス幅（ピクセル）"></label>
+      <label>高さ <input id="height" type="number" min="1" max="4096" value="900" aria-label="キャンバス高さ（ピクセル）"></label>
+    </div>
   </footer>
 </main>
 </body>

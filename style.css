@@ -10,11 +10,13 @@ main { width: min(1080px, 100%, calc((100dvh - 152px) * 16 / 9)); margin: auto; 
 header, footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 header { margin-bottom: 14px; }
 h1 { margin: 0; font-size: 25px; letter-spacing: -.04em; }
-button, kbd { color: inherit; background: #f8faf7; border: 1px solid #c4cec5; border-radius: 6px; }
+button, kbd, input { color: inherit; background: #f8faf7; border: 1px solid #c4cec5; border-radius: 6px; }
 button { padding: 7px 11px; cursor: pointer; font: inherit; font-size: 13px; }
-button:focus-visible { outline: 2px solid #14644a; outline-offset: 3px; }
+button:focus-visible, input:focus-visible { outline: 2px solid #14644a; outline-offset: 3px; }
 .paper { position: relative; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 22px #182b1916; }
-canvas { display: block; width: 100%; height: auto; background: white; touch-action: none; cursor: crosshair; }
+canvas { display: block; width: 100%; height: auto; background: white; touch-action: none; cursor: grab; }
+canvas.drawing { cursor: crosshair; }
+canvas.panning { cursor: grabbing; }
 #cursor { position: absolute; display: none; border: 1px solid #315346; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
 #cursor[data-eraser] { display: block; }
 footer { margin-top: 12px; flex-wrap: wrap; color: #4c5e54; font-size: 12px; }
@@ -22,4 +24,7 @@ footer p { margin: 0; }
 .keys { display: flex; gap: 12px; flex-wrap: wrap; }
 .keys span { white-space: nowrap; }
 kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; font-size: 12px; }
+.size-inputs { display: flex; gap: 12px; align-items: center; }
+.size-inputs label { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.size-inputs input { width: 72px; padding: 4px 6px; font: inherit; font-size: 12px; }
 @media (max-width: 600px) { body { padding: 14px; } main { width: 100%; } }
