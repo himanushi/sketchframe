@@ -230,7 +230,7 @@ window.addEventListener('keydown', event => {
   if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
   if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
   const key = event.code;
-  if (!(key in tools) && !['KeyA', 'KeyS', 'KeyC'].includes(key)) return;
+  if (!(key in tools) && !['KeyS', 'KeyZ', 'KeyX', 'KeyC'].includes(key)) return;
   event.preventDefault();
   if (event.repeat) return;
   if (key in tools) {
@@ -238,10 +238,12 @@ window.addEventListener('keydown', event => {
     held.add(key);
     if (pointer) mark(pointer);
     updateCursor();
-  } else if (key === 'KeyA') {
+  } else if (key === 'KeyZ') {
     moveStroke(history, undone);
-  } else if (key === 'KeyS') {
+  } else if (key === 'KeyX') {
     moveStroke(undone, history);
+  } else if (key === 'KeyS') {
+    saveDrawing();
   } else {
     void copy();
   }
