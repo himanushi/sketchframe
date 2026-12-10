@@ -137,6 +137,7 @@ canvas.addEventListener('pointermove', event => {
     view.offsetX = panViewStart.offsetX + (event.clientX - panStart.x) * displayScale;
     view.offsetY = panViewStart.offsetY + (event.clientY - panStart.y) * displayScale;
     redraw();
+    scheduleDraft();
     return;
   }
   if (event.pointerType === 'touch' && !event.isPrimary) return;
@@ -179,6 +180,7 @@ canvas.addEventListener('wheel', event => {
   view.offsetY = sy - (sy - view.offsetY) * (newScale / oldScale);
   view.scale = newScale;
   redraw();
+  scheduleDraft();
   if (pointer) updateCursor();
 }, { passive: false });
 
@@ -315,11 +317,12 @@ function serializeDraft() {
     history: stroke ? [...history, stroke] : history,
     undone: stroke ? [] : undone,
     currentSavedId,
+    view: { ...view },
   };
 }
 
 function restoreDrawing(draft) {
-  const { width = 1600, height = 900, title = DEFAULT_TITLE } = draft;
+  const { width = 1600, height = 900, title = DEFAULT_TITLE, view: savedView } = draft;
   canvas.width = width;
   canvas.height = height;
   widthInput.value = width;
@@ -334,8 +337,12 @@ function restoreDrawing(draft) {
   held.clear();
   endPan();
   pointer = null;
+  view = {
+    scale: Number.isFinite(savedView?.scale) ? clamp(savedView.scale, 1, 5) : 1,
+    offsetX: Number.isFinite(savedView?.offsetX) ? savedView.offsetX : 0,
+    offsetY: Number.isFinite(savedView?.offsetY) ? savedView.offsetY : 0,
+  };
   updateCursor();
-  view = { scale: 1, offsetX: 0, offsetY: 0 };
   redraw();
 }
 
