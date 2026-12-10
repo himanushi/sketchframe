@@ -193,35 +193,39 @@ function moveStroke(from, to) {
   scheduleDraft();
 }
 
-function png() {
+function encodePng(source) {
   return new Promise((resolve, reject) => {
-    const offscreen = document.createElement('canvas');
-    offscreen.width = canvas.width;
-    offscreen.height = canvas.height;
-    const ctx = offscreen.getContext('2d');
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, offscreen.width, offscreen.height);
-    for (const item of history) {
-      segment(item.points[0], item.points[0], item.tool, ctx);
-      for (let i = 1; i < item.points.length; i++) {
-        segment(item.points[i - 1], item.points[i], item.tool, ctx);
-      }
-    }
-    if (stroke) {
-      segment(stroke.points[0], stroke.points[0], stroke.tool, ctx);
-      for (let i = 1; i < stroke.points.length; i++) {
-        segment(stroke.points[i - 1], stroke.points[i], stroke.tool, ctx);
-      }
-    }
-    offscreen.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG encoding failed')), 'image/png');
+    source.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG encoding failed')), 'image/png');
   });
+}
+
+function png() {
+  const offscreen = document.createElement('canvas');
+  offscreen.width = canvas.width;
+  offscreen.height = canvas.height;
+  const ctx = offscreen.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, offscreen.width, offscreen.height);
+  for (const item of history) {
+    segment(item.points[0], item.points[0], item.tool, ctx);
+    for (let i = 1; i < item.points.length; i++) {
+      segment(item.points[i - 1], item.points[i], item.tool, ctx);
+    }
+  }
+  if (stroke) {
+    segment(stroke.points[0], stroke.points[0], stroke.tool, ctx);
+    for (let i = 1; i < stroke.points.length; i++) {
+      segment(stroke.points[i - 1], stroke.points[i], stroke.tool, ctx);
+    }
+  }
+  return encodePng(offscreen);
 }
 
 async function copy() {
   try {
     if (!navigator.clipboard?.write || !window.ClipboardItem) throw new Error('Clipboard unavailable');
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png() })]);
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': encodePng(canvas) })]);
     status.textContent = '画像をコピーしました。このチャットに貼り付けられます。';
   } catch {
     status.textContent = '画像コピーができません。PNG保存で画像を渡せます。';
