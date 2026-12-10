@@ -11,8 +11,19 @@
 <body>
 <main>
   <header>
-    <h1>SketchFrame</h1>
-    <button id="save" type="button">PNG保存</button>
+    <div class="document">
+      <h1>SketchFrame</h1>
+      <input id="draft-title" type="text" aria-label="ラフのタイトル" maxlength="80" value="新規作成">
+    </div>
+    <div class="actions">
+      <label class="save-data">保存データ
+        <select id="save-data">
+          <option value="">新規作成</option>
+        </select>
+      </label>
+      <button id="save-drawing" type="button">保存</button>
+      <button id="save" type="button">PNG保存</button>
+    </div>
   </header>
   <div class="paper">
     <canvas id="paper" width="1600" height="900" aria-label="ラフ画のキャンバス"></canvas>

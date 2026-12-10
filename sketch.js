@@ -76,6 +76,7 @@ function finishStroke() {
   history.push(stroke);
   undone.length = 0;
   stroke = null;
+  scheduleDraft();
 }
 
 function activeTool() {
@@ -103,6 +104,7 @@ function mark(point) {
   segment(stroke.points.at(-1) ?? point, point, tool);
   context.restore();
   stroke.points.push(point);
+  scheduleDraft();
 }
 
 function endPan() {
@@ -186,6 +188,7 @@ function moveStroke(from, to) {
   if (!item) return;
   to.push(item);
   redraw();
+  scheduleDraft();
 }
 
 function png() {
@@ -282,9 +285,154 @@ function commitSize() {
   canvas.height = h;
   view = { scale: 1, offsetX: 0, offsetY: 0 };
   redraw();
+  scheduleDraft();
 }
 
 widthInput.addEventListener('change', commitSize);
 heightInput.addEventListener('change', commitSize);
+
+
+const DRAFT_KEY = 'sketchframe_draft';
+const SNAPSHOTS_KEY = 'sketchframe_snapshots';
+const DEFAULT_TITLE = '新規作成';
+
+const titleInput = document.querySelector('#draft-title');
+const saveSelect = document.querySelector('#save-data');
+const saveDrawingBtn = document.querySelector('#save-drawing');
+
+let currentSavedId = null;
+let draftTimer = null;
+
+
+function serializeDraft() {
+  return {
+    title: titleInput.value.trim() || DEFAULT_TITLE,
+    width: canvas.width,
+    height: canvas.height,
+    history: stroke ? [...history, stroke] : history,
+    undone: stroke ? [] : undone,
+    currentSavedId,
+  };
+}
+
+function restoreDrawing(draft) {
+  const { width = 1600, height = 900, title = DEFAULT_TITLE } = draft;
+  canvas.width = width;
+  canvas.height = height;
+  widthInput.value = width;
+  heightInput.value = height;
+  titleInput.value = title;
+  currentSavedId = draft.currentSavedId ?? null;
+  history.length = 0;
+  undone.length = 0;
+  for (const item of draft.history ?? []) history.push(item);
+  for (const item of draft.undone ?? []) undone.push(item);
+  stroke = null;
+  held.clear();
+  endPan();
+  pointer = null;
+  updateCursor();
+  view = { scale: 1, offsetX: 0, offsetY: 0 };
+  redraw();
+}
+
+function saveDraft() {
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(serializeDraft()));
+    return true;
+  } catch {
+    status.textContent = '下書きを保存できませんでした。';
+    return false;
+  }
+}
+
+function scheduleDraft() {
+  if (draftTimer !== null) return;
+  draftTimer = setTimeout(() => {
+    draftTimer = null;
+    saveDraft();
+  }, 250);
+}
+
+function flushDraft() {
+  if (draftTimer !== null) {
+    clearTimeout(draftTimer);
+    draftTimer = null;
+  }
+  return saveDraft();
+}
+
+
+function loadSnapshots() {
+  return JSON.parse(localStorage.getItem(SNAPSHOTS_KEY) ?? '{}');
+}
+
+function refreshSaveSelect(snapshots) {
+  saveSelect.replaceChildren(new Option(DEFAULT_TITLE, ''));
+  for (const [id, snapshot] of Object.entries(snapshots)) {
+    saveSelect.add(new Option(snapshot.title, id));
+  }
+  saveSelect.value = currentSavedId ?? '';
+}
+
+function saveDrawing() {
+  finishStroke();
+  try {
+    const snapshots = loadSnapshots();
+    const id = currentSavedId ?? crypto.randomUUID();
+    const snapshot = { ...serializeDraft(), currentSavedId: id };
+    snapshots[id] = snapshot;
+    localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(snapshots));
+    currentSavedId = id;
+    titleInput.value = snapshot.title;
+    refreshSaveSelect(snapshots);
+    if (flushDraft()) status.textContent = '保存しました。';
+  } catch {
+    status.textContent = '保存データを書き込めませんでした。';
+  }
+}
+
+function loadSnapshot(id) {
+  try {
+    const snapshot = id ? loadSnapshots()[id] : {};
+    if (!snapshot) throw new Error('Missing snapshot');
+    finishStroke();
+    restoreDrawing(snapshot);
+    if (flushDraft()) status.textContent = id ? '保存データを開きました。' : '新しいラフを開きました。';
+  } catch {
+    saveSelect.value = currentSavedId ?? '';
+    status.textContent = '保存データを開けませんでした。';
+  }
+}
+
+titleInput.addEventListener('input', () => {
+  scheduleDraft();
+});
+
+saveDrawingBtn.addEventListener('click', () => {
+  saveDrawing();
+});
+
+saveSelect.addEventListener('change', () => {
+  loadSnapshot(saveSelect.value);
+});
+
+window.addEventListener('pagehide', () => {
+  finishStroke();
+  flushDraft();
+});
+
+
+(function restoreDraft() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (raw) {
+      restoreDrawing(JSON.parse(raw));
+    }
+    refreshSaveSelect(loadSnapshots());
+  } catch {
+    status.textContent = '保存したラフを読み込めませんでした。';
+  }
+})();
 
 redraw();
