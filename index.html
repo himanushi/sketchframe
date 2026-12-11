@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>SketchFrame</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="sketch.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="document">
+      <h1>SketchFrame</h1>
+      <input id="draft-title" type="text" aria-label="ラフのタイトル" maxlength="80" value="新規作成">
+    </div>
+    <div class="actions">
+      <label class="save-data">保存データ
+        <select id="save-data">
+          <option value="">新規作成</option>
+        </select>
+      </label>
+      <button id="save-drawing" type="button">保存</button>
+      <button id="delete-drawing" type="button" disabled>削除</button>
+      <button id="save" type="button">PNG保存</button>
+    </div>
+  </header>
+  <div class="paper">
+    <canvas id="paper" width="1600" height="900" aria-label="ラフ画のキャンバス"></canvas>
+    <span id="cursor" aria-hidden="true"></span>
+  </div>
+  <footer>
+    <p class="keys" aria-label="キーボードショートカット">
+      <span class="save-key"><kbd>S</kbd> 保存</span>
+      <span class="erase-key"><kbd>D</kbd> 消す</span>
+      <span class="draw-key"><kbd>F</kbd> 描く</span>
+      <span class="undo-key"><kbd>Z</kbd> 戻る</span>
+      <span class="redo-key"><kbd>X</kbd> 進む</span>
+      <span class="copy"><kbd>C</kbd> 画像コピー</span>
+    </p>
+    <p id="status" role="status">F / D を押しながらポインターを動かす · ドラッグで移動 · ホイールでズーム</p>
+    <div class="size-inputs">
+      <label>幅 <input id="width" type="number" min="1" max="4096" value="1600" aria-label="キャンバス幅（ピクセル）"></label>
+      <label>高さ <input id="height" type="number" min="1" max="4096" value="900" aria-label="キャンバス高さ（ピクセル）"></label>
+    </div>
+  </footer>
+</main>
+</body>
+</html>
